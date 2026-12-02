@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <title>إدارة مصروفات الشحن</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">B</div>
+      <div class="brand-copy">
+        <strong>إدارة مصروفات الشحن</strong>
+        <span>لوحة التحكم المالية</span>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="التنقل الرئيسي">
+      <a class="nav-link active" href="#overview">نظرة عامة</a>
+      <a class="nav-link" href="#charts">التحليلات</a>
+      <a class="nav-link" href="#entry">إضافة مصروف</a>
+      <a class="nav-link" href="#ledger">السجل</a>
+      <a class="nav-link" href="#backups">النسخ الاحتياطي</a>
+    </nav>
+    <div class="header-actions">
+      <button class="header-btn" id="csv" type="button"><span class="btn-icon">↓</span> تصدير البيانات</button>
+      <button class="header-btn secondary" type="button" onclick="print()"><span class="btn-icon">⎙</span> طباعة</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome" id="overview">
+      <div>
+        <div class="eyebrow"><span class="live-dot"></span> لوحة متابعة المصروفات</div>
+        <h1>أهلاً بك، <span>إدارة أوضح وقرارات أدق.</span></h1>
+        <p>تابع التكاليف التشغيلية ومصاريف الشحن من مكان واحد.</p>
+      </div>
+      <div class="welcome-side">
+        <div class="welcome-icon">▤</div>
+        <div><span>نظرة مالية</span><strong>التقارير والإجماليات</strong></div>
+      </div>
+    </section>
+
+    <section class="filter-panel panel">
+      <div class="panel-heading compact">
+        <div class="heading-group"><span class="section-icon">⌕</span><div><h2>تصفية البيانات</h2><p>تؤثر هذه الفلاتر على المؤشرات والرسوم فقط</p></div></div>
+        <button id="fReset" class="text-btn" type="button">إعادة ضبط الفلاتر ↺</button>
+      </div>
+      <div class="filters">
+        <label>من تاريخ<input type="date" id="fFrom" lang="en" dir="ltr"></label>
+        <label>إلى تاريخ<input type="date" id="fTo" lang="en" dir="ltr"></label>
+        <label>نوع النقل<select id="fType"><option value="">جميع الأنواع</option></select></label>
+        <label>بند المصروف<select id="fCat"><option value="">جميع البنود</option></select></label>
+        <label>عملة العرض<select id="dispCur"><option value="SAR">ريال سعودي (ر.س)</option><option value="USD">دولار أمريكي ($)</option></select></label>
+      </div>
+    </section>
+
+    <div class="section-heading" id="charts">
+      <div><span class="eyebrow">FINANCIAL OVERVIEW</span><h2>ملخص الأداء المالي</h2></div>
+      <span class="section-caption">الإجماليات والرسوم تشمل المصروفات المدفوعة فقط</span>
+    </div>
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+
+    <section class="chart-grid">
+      <div class="panel chart-panel category-panel">
+        <div class="panel-heading"><div><span class="mini-label">BREAKDOWN</span><h2>المصروفات حسب البند</h2><p>مقارنة قيمة المصروفات لكل بند</p></div><span class="heading-symbol">▥</span></div>
+        <div id="bars" class="chart-content"></div>
+      </div>
+      <div class="panel chart-panel monthly-panel">
+        <div class="panel-heading"><div><span class="mini-label">MONTHLY TREND</span><h2>المصروفات الشهرية</h2><p>توزيع إجمالي المصروفات على الأشهر</p></div><span class="heading-symbol">▤</span></div>
+        <div id="months" class="months"></div>
+      </div>
+    </section>
+
+    <section class="panel chart-panel transport-panel">
+      <div class="panel-heading"><div><span class="mini-label">TRANSPORT ANALYSIS</span><h2>المصروفات حسب نوع النقل</h2><p>مقارنة المصروفات بين أنواع النقل المختلفة</p></div><span class="heading-symbol">⇄</span></div>
+      <div id="types" class="chart-content type-chart"></div>
+    </section>
+
+    <section class="panel form-panel" id="entry">
+      <div class="panel-heading">
+        <div class="heading-group"><span class="section-icon add-icon">＋</span><div><span class="mini-label">NEW TRANSACTION</span><h2 id="formTitle">إضافة مصروف جديد</h2><p>أدخل بيانات المصروف واحفظها في السجل</p></div></div>
+        <span class="secure-label"><span>●</span> إدخال البيانات</span>
+      </div>
+      <p class="mut note" id="rateNote"></p>
+      <form id="form" class="form">
+        <input type="hidden" id="id">
+        <div class="form-fields">
+          <label>تاريخ المصروف<input type="date" id="date" lang="en" dir="ltr" required></label>
+          <label>نوع النقل<select id="transport"></select></label>
+          <label>بند المصروف<select id="category" required></select></label>
+          <div class="ice" id="iceWrap" hidden>
+            <label>الكمية بالكيلو<input type="number" id="kg" min="0" step="0.01"></label>
+            <label class="pw">سعر الكيلو<input type="number" id="ppk" min="0" step="0.01" placeholder="الرياض 25 SAR · جدة 15 SAR"></label>
+          </div>
+          <label>العملة<select id="currency"><option value="SAR">ريال سعودي (SAR)</option><option value="USD">دولار أمريكي (USD)</option></select></label>
+          <label>المبلغ<input type="number" id="amount" min="0" step="0.01" required></label>
+          <label>حالة الدفع<select id="status"><option value="auto">تلقائي (حسب التاريخ)</option><option value="paid">مدفوع</option><option value="due">مستحق اليوم</option><option value="upcoming">قادم</option></select></label>
+          <label class="wide">ملاحظات<input id="notes" maxlength="500" placeholder="أضف أي تفاصيل أو ملاحظات (اختياري)"></label>
+        </div>
+        <div class="recurrence-box">
+          <div class="rec" id="recWrap">
+            <label class="chk"><input type="checkbox" id="recur"> <span><strong>مصروف متكرر</strong><small>إنشاء قيود تلقائية وفق الجدول المحدد</small></span></label>
+            <label id="freqWrap" hidden>تكرار المصروف<select id="freq"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></label>
+            <label class="chk apply-check" id="applyWrap" hidden><input type="checkbox" id="applyAll"> <span><strong>تطبيق التعديل على القيود المدفوعة</strong><small>تحديث السجلات المدفوعة سابقاً أيضاً</small></span></label>
+          </div>
+        </div>
+        <div class="actions"><button type="submit" id="save" class="primary-btn">حفظ المصروف <span>←</span></button><button type="button" class="cancel-btn" id="cancel" hidden>إلغاء</button></div>
+      </form>
+    </section>
+
+
+
+    <section class="panel recurring-panel">
+      <div class="panel-heading"><div class="heading-group"><span class="section-icon repeat-icon">↻</span><div><span class="mini-label">SCHEDULED EXPENSES</span><h2>المصروفات المتكررة النشطة</h2><p>إدارة المصروفات التي يتم إنشاؤها بشكل دوري</p></div></div></div>
+      <div id="recList" class="table-wrap"></div>
+    </section>
+
+    <section class="panel ledger-panel" id="ledger">
+      <div class="ledger-heading">
+        <div class="heading-group"><span class="section-icon ledger-icon">≡</span><div><span class="mini-label">TRANSACTION HISTORY</span><h2>سجل المصروفات</h2><p>جميع القيود المسجلة وحالات الدفع الخاصة بها</p></div></div>
+        <div class="ledger-tools">
+          <label>حالة الدفع<select id="lStatus"><option value="">الكل (مدفوع وغير مدفوع)</option><option value="due">مستحقة اليوم</option><option value="upcoming">قادمة</option><option value="paid">مدفوعة</option></select></label>
+          <label>نوع النقل<select id="lType"><option value="">كل أنواع النقل</option></select></label>
+          <label>البند<select id="lCat"><option value="">كل البنود</option></select></label>
+          <button class="reset-small" id="lReset" type="button">إعادة ضبط</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>التاريخ</th><th>نوع النقل</th><th>البند</th><th>المبلغ المُدخل</th><th>بالريال</th><th>بالدولار</th><th>الحالة</th><th>ملاحظات</th><th class="np">الإجراءات</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel backup-panel" id="backups">
+      <div class="panel-heading"><div class="heading-group"><span class="section-icon">♧</span><div><span class="mini-label">DATA PROTECTION</span><h2>النسخ الاحتياطي وحماية البيانات</h2><p>نسخة تلقائية بعد كل إضافة أو تعديل أو حذف، مع الاحتفاظ لمدة 90 يومًا</p></div></div><button class="primary-btn" id="backupNow" type="button">إنشاء نسخة الآن</button></div>
+      <div class="backup-status-grid">
+        <div class="backup-status-card"><small>النسخ المحلي</small><strong id="localBackupState">جارٍ الفحص...</strong></div>
+        <div class="backup-status-card"><small>مزامنة OneDrive</small><strong id="cloudBackupState">جارٍ الفحص...</strong></div>
+        <div class="backup-status-card"><small>آخر نسخة احتياطية</small><strong id="lastBackupAt">—</strong></div>
+      </div>
+      <div class="onedrive-setup">
+        <h3>ربط مجلد OneDrive</h3>
+        <p>سجّلي الدخول إلى تطبيق OneDrive في ويندوز أولاً، ثم حددي مسار مجلد OneDrive المتزامن. لا نطلب كلمة المرور هنا؛ تسجيل الدخول يتم من تطبيق Microsoft الرسمي.</p>
+        <div class="onedrive-path-row"><input id="oneDrivePathInput" type="text" placeholder="مثال: C:\Users\USER\OneDrive\ExpenseAppBackups" dir="ltr"><button class="primary-btn" id="saveOneDrivePath" type="button">حفظ مسار المجلد</button></div>
+        <small id="oneDriveSetupHint">يمكنك نسخ مسار مجلد OneDrive من مستكشف الملفات.</small>
+      </div>
+      <p class="backup-note" id="backupNote">سيتم إنشاء نسخة تلقائية بعد كل تغيير ناجح في البيانات. تُحفظ النسخ في مجلد المشروع محليًا وتُنسخ إلى OneDrive عند اتصاله.</p>
+      <div class="backup-history"><h3>أحدث النسخ المحلية</h3><div id="backupList" class="backup-list">جارٍ تحميل سجل النسخ...</div></div>
+    </section>
+    <footer><span>إدارة مصروفات الشحن</span><span>لوحة داخلية لمتابعة المصروفات والتقارير</span></footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"name":"expense-tracker","version":"1.0.0","description":"نظام مصروفات شركة شحن العينات","scripts":{"start":"node server.js"},"engines":{"node":">=22.5"}}

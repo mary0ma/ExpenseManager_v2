@@ -1,0 +1,7 @@
+node_modules/
+expenses.db
+expenses.db-shm
+expenses.db-wal
+backups/
+backup-settings.json
+.env
